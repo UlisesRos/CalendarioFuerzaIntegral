@@ -3,23 +3,15 @@ import { useEffect, useRef } from 'react';
 import { MINUTOS_BLOQUEO_ANTES } from '../../utils/bajasTurnos';
 
 // ============================================================================
-// Carteles amables del calendario cuando alguien se borra de un turno:
-//   - 'bloqueo'     (azul)  : falta muy poco para la clase, no puede borrarse/moverlo
-//   - 'advertencia' (ámbar) : 8ª y 9ª baja del mes
-//   - 'limite'      (rojo)  : 10ª baja del mes en adelante
-// Las bajas son sólo avisos informativos: nada de esto bloquea a nadie en el calendario.
-// Además:
-//   - 'unHorarioPorDia' (violeta): ya está anotado en otro horario ese día
+// Carteles amables del calendario:
+//   - 'bloqueo'         (azul)    : falta muy poco para la clase, no puede borrarse/moverlo
+//   - 'unHorarioPorDia' (violeta) : ya está anotado en otro horario ese día
 // ============================================================================
 
 const TEMAS = {
     bloqueo:     { color: '#63B3ED', rgb: '99,179,237',  icono: '⏰' },
     unHorarioPorDia: { color: '#B794F4', rgb: '183,148,244', icono: '📅' },
-    advertencia: { color: '#F6AD55', rgb: '246,173,85',  icono: '⚠️' },
-    limite:      { color: '#FC8181', rgb: '252,129,129', icono: '🚫' },
 };
-
-const ORDINALES = { 8: 'octava', 9: 'novena' };
 
 const styles = `
     @keyframes avBackdropIn {
@@ -161,52 +153,17 @@ const armarContenido = (aviso) => {
         };
     }
 
-    if (aviso.tipo === 'unHorarioPorDia') {
-        const dia = aviso.dia ? ` el ${aviso.dia}` : ' ese día';
-        const anotado = aviso.horaExistente ? `${dia} a las ${aviso.horaExistente}:00 hs` : dia;
-        return {
-            eyebrow: 'Un horario por día',
-            titulo: 'Ya tenés un turno ese día',
-            parrafos: [
-                `Ya estás anotado${anotado}. No podés anotarte en más de un horario en el mismo día.`,
-                'Si preferís otro horario, usá la opción de mover tu turno, o borrate del actual y anotate en el nuevo.',
-            ],
-            destacado: 'Podés anotarte en un solo horario por día.',
-        };
-    }
-
-    const cantidad = Number(aviso.cantidad);
-    const limite = Number(aviso.limite) || 10;
-    const reinicio = 'Tus bajas se reinician el 1.° de cada mes.';
-
-    if (aviso.tipo === 'advertencia') {
-        const ordinal = ORDINALES[cantidad];
-        const restantes = Math.max(0, Number.isFinite(Number(aviso.restantes)) ? Number(aviso.restantes) : limite - cantidad);
-        return {
-            eyebrow: 'Aviso importante',
-            titulo: ordinal ? `Es tu ${ordinal} baja del mes` : `Ya te borraste ${cantidad} veces este mes`,
-            parrafos: [
-                `Ya es la ${ordinal ? `${ordinal} vez` : `vez número ${cantidad}`} que te borrás de un turno este mes. ` +
-                    `Si te borrás más de ${limite} veces en el mismo mes, la app te va a bloquear la posibilidad de anotarte en los turnos siguientes.`,
-                'Gracias por ayudarnos a que más personas puedan entrenar.',
-            ],
-            destacado: restantes === 1 ? 'Te queda 1 baja este mes' : `Te quedan ${restantes} bajas este mes`,
-            nota: reinicio,
-        };
-    }
-
-    // 'limite'
+    // 'unHorarioPorDia'
+    const dia = aviso.dia ? ` el ${aviso.dia}` : ' ese día';
+    const anotado = aviso.horaExistente ? `${dia} a las ${aviso.horaExistente}:00 hs` : dia;
     return {
-        eyebrow: 'Límite del mes',
-        titulo: cantidad > limite ? `Ya te borraste ${cantidad} veces este mes` : `Llegaste a tus ${limite} bajas del mes`,
+        eyebrow: 'Un horario por día',
+        titulo: 'Ya tenés un turno ese día',
         parrafos: [
-            'Ya no podés borrarte de más turnos este mes: si seguís borrándote, la app te va a quitar la posibilidad de sumarte a nuevos turnos.',
-            'Sabemos que a veces surgen imprevistos. Solo te pedimos que, de ahora en más, nos acompañes en los turnos que reserves, así otras personas también pueden entrenar.',
+            `Ya estás anotado${anotado}. No podés anotarte en más de un horario en el mismo día.`,
+            'Si preferís otro horario, usá la opción de mover tu turno, o borrate del actual y anotate en el nuevo.',
         ],
-        destacado: cantidad > limite
-            ? `Llevás ${cantidad} bajas este mes (el cupo es de ${limite})`
-            : `Usaste ${limite} de ${limite} bajas este mes`,
-        nota: reinicio,
+        destacado: 'Podés anotarte en un solo horario por día.',
     };
 };
 
@@ -385,17 +342,6 @@ const ModalAvisoTurno = ({ aviso, onClose }) => {
                                     {contenido.destacado}
                                 </span>
                             </div>
-                            {contenido.nota && (
-                                <p style={{
-                                    fontFamily: "'Poppins', sans-serif",
-                                    fontSize: '0.72rem',
-                                    color: 'rgba(255,255,255,0.45)',
-                                    lineHeight: 1.5,
-                                    margin: '6px 0 0 17px',
-                                }}>
-                                    {contenido.nota}
-                                </p>
-                            )}
                         </div>
 
                         <button ref={botonRef} className="av-btn" onClick={onClose}>

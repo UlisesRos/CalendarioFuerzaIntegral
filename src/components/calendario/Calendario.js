@@ -515,7 +515,7 @@ const Calendario = ({ theme, userData, apiUrl }) => {
     const [maxReservas, setMaxReservas] = useState(MAX_RESERVAS_DEFAULT)
     const [procesando, setProcesando] = useState(false)
     const procesandoRef = useRef(false)
-    // Cartel amable de bajas: turno muy cercano (bloqueo) o aviso por cantidad de bajas del mes
+    // Cartel amable: turno muy cercano (bloqueo) o ya anotado en otro horario ese día
     const [avisoTurno, setAvisoTurno] = useState(null)
     // Diferencia entre el reloj del servidor y el del dispositivo (ms). Permite saber con
     // precisión si un turno está muy cerca aunque el celular tenga la hora mal puesta.
@@ -699,7 +699,7 @@ const Calendario = ({ theme, userData, apiUrl }) => {
         }
     }
 
-    // esMovimiento: la baja es parte de mover el turno a otro horario (no suma al contador de bajas)
+    // esMovimiento: la baja es parte de mover el turno a otro horario
     const apiQuitar = async (day, shift, hour, index, nombre, esMovimiento = false) => {
         try {
             const { data } = await axios.put(`${apiUrl}/api/calendar/remove`, {
@@ -909,9 +909,6 @@ const Calendario = ({ theme, userData, apiUrl }) => {
                 ? `${mensajeBase} Entró ${capitalizar(promovido)} desde la reserva.`
                 : mensajeBase
             )
-
-            // Desde la 8ª baja del mes: cartel amable de advertencia (8ª y 9ª) o de límite (10ª en adelante)
-            if (data.bajas?.aviso) setAvisoTurno({ tipo: data.bajas.aviso, ...data.bajas })
         } catch (err) {
             const data = err.response?.data
             if (data?.code === 'BAJA_BLOQUEADA') {
@@ -1195,7 +1192,7 @@ const Calendario = ({ theme, userData, apiUrl }) => {
                 variant="calendar"
             />
 
-            {/* ── Carteles de bajas: turno muy cercano / advertencia / límite del mes ── */}
+            {/* ── Carteles: turno muy cercano / un horario por día ── */}
             <ModalAvisoTurno aviso={avisoTurno} onClose={() => setAvisoTurno(null)} />
 
             {/* ── Header ── */}
