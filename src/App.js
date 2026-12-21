@@ -26,6 +26,7 @@ import RestriccionesHorarios from "./components/admin/RestriccionesHorarios";
 import PreciosAdmin from "./components/admin/PreciosAdmin";
 import ConsultorioFBI from "./components/consultorio/ConsultorioFBI";
 import ModalRestriccionPago from "./components/modal/ModalRestriccionPago";
+import { debeAbonar, mesesAdeudados } from "./utils/cuota";
 
 const apiUrl = process.env.REACT_APP_API_URL;
 // const apiUrl = 'http://localhost:5000'; // URL base de la API
@@ -118,11 +119,9 @@ function App() {
         return () => clearTimeout(timer);
     }, []);
 
-    // Mostrar modal de restricción de pago al cargar el usuario (día 12+ sin pago)
+    // Mostrar modal de restricción de pago al cargar el usuario
     useEffect(() => {
-        if (!userData || userData.role === 'admin') return;
-        const dayOfMonth = new Date().getDate();
-        if (dayOfMonth >= 12 && !userData.pago) {
+        if (debeAbonar(userData)) {
             setShowPaymentModal(true);
         }
     }, [userData]);
@@ -294,6 +293,7 @@ function App() {
                     isOpen={showPaymentModal}
                     onClose={() => setShowPaymentModal(false)}
                     variant="login"
+                    adeudados={mesesAdeudados(userData)}
                 />
                 <Navbar
                     toggleTheme={toggleTheme}

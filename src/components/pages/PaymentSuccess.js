@@ -13,6 +13,7 @@ const PaymentSuccess = ({ userData, apiUrl }) => {
 
     const monto = searchParams.get('monto');
     const metodo = searchParams.get('metodo');
+    const paymentId = searchParams.get('payment_id'); // Lo agrega Mercado Pago al volver
     const userId = userData?._id;
 
     useEffect(() => {
@@ -34,6 +35,7 @@ const PaymentSuccess = ({ userData, apiUrl }) => {
                     userId,
                     monto: montoNumerico,
                     metodo,
+                    paymentId,
                 }, {
                     timeout: 10000 // Timeout de 10 segundos
                 });
@@ -42,9 +44,9 @@ const PaymentSuccess = ({ userData, apiUrl }) => {
                 setSuccess(true);
                 setLoading(false);
 
-                // Redirige después de 3 segundos
+                // Redirige después de 3 segundos, recargando para traer el estado de pago nuevo
                 setTimeout(() => {
-                    navigate('/');
+                    window.location.assign('/');
                 }, 3000);
 
             } catch (error) {
@@ -73,7 +75,7 @@ const PaymentSuccess = ({ userData, apiUrl }) => {
             setError('Faltan datos necesarios para registrar el pago');
             setLoading(false);
         }
-    }, [userId, monto, metodo, navigate, apiUrl]);
+    }, [userId, monto, metodo, paymentId, apiUrl]);
 
     return (
         <Box 

@@ -2,6 +2,7 @@ import { createPortal } from "react-dom"
 import { useEffect } from "react"
 import { Text } from "@chakra-ui/react"
 import HistorialPagos from "./HistorialPagos"
+import { mesesAdeudados } from "../../../utils/cuota"
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 const clienteModalStyles = `
@@ -127,6 +128,7 @@ const ClienteModal = ({ isOpen, onClose, clienteSeleccionado, theme }) => {
     }, [isOpen, onClose])
 
     if (!isOpen || !clienteSeleccionado) return null
+    const alDia = clienteSeleccionado.pago && mesesAdeudados(clienteSeleccionado).length === 0
 
     const content = (
         <div
@@ -227,17 +229,17 @@ const ClienteModal = ({ isOpen, onClose, clienteSeleccionado, theme }) => {
                         gap: '6px',
                         padding: '4px 10px',
                         borderRadius: '9999px',
-                        background: clienteSeleccionado.pago
+                        background: alDia
                             ? 'rgba(104,211,145,0.1)'
                             : 'rgba(252,129,129,0.08)',
-                        border: `1px solid ${clienteSeleccionado.pago
+                        border: `1px solid ${alDia
                             ? 'rgba(104,211,145,0.3)'
                             : 'rgba(252,129,129,0.25)'}`,
                     }}>
                         <div style={{
                             width: '6px', height: '6px',
                             borderRadius: '50%',
-                            background: clienteSeleccionado.pago ? '#68D391' : '#FC8181',
+                            background: alDia ? '#68D391' : '#FC8181',
                         }} />
                         <span style={{
                             fontFamily: "'Poppins', sans-serif",
@@ -245,9 +247,9 @@ const ClienteModal = ({ isOpen, onClose, clienteSeleccionado, theme }) => {
                             fontWeight: 600,
                             letterSpacing: '0.08em',
                             textTransform: 'uppercase',
-                            color: clienteSeleccionado.pago ? '#68D391' : '#FC8181',
+                            color: alDia ? '#68D391' : '#FC8181',
                         }}>
-                            {clienteSeleccionado.pago ? 'Al día' : 'Pendiente de pago'}
+                            {alDia ? 'Al día' : 'Pendiente de pago'}
                         </span>
                     </div>
                 </div>

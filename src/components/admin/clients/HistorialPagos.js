@@ -1,6 +1,7 @@
 // ─── HistorialPagos.jsx (admin — desde ClienteModal) ─────────────────────────
 import { createPortal } from "react-dom"
 import { useEffect, useState } from "react"
+import { mesDePago } from '../../../utils/cuota'
 
 const historialPagosAdminStyles = `
     @keyframes hpaBackdropIn {
@@ -105,9 +106,9 @@ const HistorialPagos = ({ clienteSeleccionado, theme }) => {
     }
 
     const pagosFiltrados = clienteSeleccionado.historialPagos.filter((pago) => {
-        const f = new Date(pago.fecha)
-        const cumpleMes = mesSeleccionado ? f.getMonth() + 1 === parseInt(mesSeleccionado) : true
-        const cumpleAnio = anioSeleccionado ? f.getFullYear() === parseInt(anioSeleccionado) : true
+        const { mes, anio } = mesDePago(pago)
+        const cumpleMes = mesSeleccionado ? mes + 1 === parseInt(mesSeleccionado) : true
+        const cumpleAnio = anioSeleccionado ? anio === parseInt(anioSeleccionado) : true
         return cumpleMes && cumpleAnio
     })
 
@@ -200,7 +201,7 @@ const HistorialPagos = ({ clienteSeleccionado, theme }) => {
                         </div>
                     ) : (
                         pagosFiltrados.map((pago, i) => {
-                            const mesPago = new Date(pago.fecha).getMonth()
+                            const { mes: mesPago } = mesDePago(pago)
                             return (
                                 <div key={i} className="hpa-pago-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(104,211,145,0.15)', borderRadius: '12px', padding: '14px 16px', animationDelay: `${i * 0.05}s` }}>
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>

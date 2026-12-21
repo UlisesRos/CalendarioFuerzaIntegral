@@ -2,6 +2,7 @@ import { Flex, Text, Box, Spinner, Link } from '@chakra-ui/react'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import SpotlightCard from './SpotlightCard'
+import { mesesAdeudados, nombreMes } from '../../utils/cuota'
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 const transferenciaStyles = `
@@ -172,7 +173,10 @@ function Transferencia({ theme, userData, apiUrl }) {
     const precioFinal = userData.descuento ? precioBase - precioBase * config.descuento : precioBase
     const precioMostrar = precioBase ? `$ ${precioFinal.toLocaleString('es-ES')}` : '$ —'
 
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=3416948109&text=Hola! Mi nombre es ${userData.username} ${userData.userlastname}. Te envio el comprobante de pago de este mes!`
+    const adeudados = mesesAdeudados(userData)
+    const mesAPagar = adeudados.length > 0 ? nombreMes(adeudados[0]) : 'este mes'
+
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=3416948109&text=Hola! Mi nombre es ${userData.username} ${userData.userlastname}. Te envio el comprobante de pago de ${mesAPagar}!`
 
     return (
         <Box
@@ -219,6 +223,11 @@ function Transferencia({ theme, userData, apiUrl }) {
                 >
                     Usá estos datos para realizar tu transferencia. Después envianos el comprobante por WhatsApp.
                 </Text>
+                {adeudados.length > 0 && (
+                    <Text mt="8px" fontFamily='"Poppins", sans-serif' fontSize="0.85rem" color="#FC8181" lineHeight="1.6">
+                        Debés la cuota de {adeudados.map(nombreMes).join(', ')}. El importe de abajo corresponde a un solo mes.
+                    </Text>
+                )}
             </Box>
 
             <Box w="100%" maxW="520px" display="flex" flexDir="column" gap="14px">

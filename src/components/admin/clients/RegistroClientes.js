@@ -12,6 +12,8 @@ import basura from '../../../img/basura.png'
 import CountUp from '../clients/utils/CountUp'
 import GradientText from '../clients/utils/GradientText'
 import ModalIngresos from './ModalIngresos'
+import { coincideNombre } from '../../../utils/buscar'
+import { mesesAdeudados, nombreMes } from '../../../utils/cuota'
 
 // ─── Estilos globales ─────────────────────────────────────────────────────────
 const registroStyles = `
@@ -226,18 +228,17 @@ function RegistroClientes({ theme, apiUrl }) {
         if (apiUrl) fetchUsuarioAndConfig()
     }, [apiUrl])
 
-    const handleSearchChange = (e) => setSearchTerm(e.target.value.toLowerCase())
+    const handleSearchChange = (e) => setSearchTerm(e.target.value)
     const handleFiltroPagoChange = (e) => setFiltroPago(e.target.value)
 
     const filteredUsers = userData
         .filter(user => user.role !== 'admin')
         .filter(user => {
-            const matchesSearch =
-                user.username.toLowerCase().includes(searchTerm) ||
-                user.userlastname.toLowerCase().includes(searchTerm)
+            const matchesSearch = coincideNombre(user.username, user.userlastname, searchTerm)
             if (filtroPago === 'todos') return matchesSearch
             if (filtroPago === 'pagados') return matchesSearch && user.pago
             if (filtroPago === 'no-pagados') return matchesSearch && !user.pago
+            if (filtroPago === 'deuda') return matchesSearch && mesesAdeudados(user).length > 0
             return matchesSearch
         })
 
@@ -289,6 +290,22 @@ function RegistroClientes({ theme, apiUrl }) {
             setTimeout(() => window.location.reload(), 1000)
         } catch (error) {
             toast({ title: 'Error', description: 'No se pudo actualizar el estado de pago', status: 'error', duration: 5000, isClosable: true })
+        }
+    }
+
+    // Saldar un mes anterior: 'pagar' lo suma al historial, 'quitar' sólo borra la deuda
+    const handleDeuda = async (user, mes, accion) => {
+        const nombre = `${user.username} ${user.userlastname}`
+        const pregunta = accion === 'pagar'
+            ? `¿Registrar el pago de ${nombreMes(mes)} de ${nombre}?`
+            : `¿Quitar la deuda de ${nombreMes(mes)} de ${nombre} sin registrar un pago?`
+        if (!window.confirm(pregunta)) return
+        try {
+            const { data } = await axios.put(`${apiUrl}/api/auth/userdeuda/${user._id}`, { mes, accion })
+            setUserData(prev => prev.map(u => u._id === user._id ? { ...u, ...data } : u))
+            toast({ title: accion === 'pagar' ? 'Pago registrado' : 'Deuda quitada', description: `${nombre}: ${nombreMes(mes)}`, status: 'success', duration: 5000, isClosable: true })
+        } catch (error) {
+            toast({ title: 'Error', description: error.response?.data?.msg || 'No se pudo actualizar la deuda', status: 'error', duration: 5000, isClosable: true })
         }
     }
 
@@ -374,6 +391,7 @@ function RegistroClientes({ theme, apiUrl }) {
                             <option value="todos">Todos</option>
                             <option value="pagados">Pagados</option>
                             <option value="no-pagados">No pagados</option>
+                            <option value="deuda">Deben meses anteriores</option>
                         </StyledSelect>
                         <button
                             className="rc-ingresos-btn"
@@ -510,6 +528,25 @@ function RegistroClientes({ theme, apiUrl }) {
                                                             onClick={() => handlePago(user._id, user)}
                                                         />
                                                     </Tooltip>
+                                                    {mesesAdeudados(user).map(mes => (
+                                                        <Flex key={mes} justify="center" gap="4px" mt="6px">
+                                                            <button
+                                                                className="rc-delete-btn"
+                                                                title={`Registrar el pago de ${nombreMes(mes)}`}
+                                                                onClick={() => handleDeuda(user, mes, 'pagar')}
+                                                            >
+                                                                Debe {nombreMes(mes)}
+                                                            </button>
+                                                            <button
+                                                                className="rc-delete-btn"
+                                                                title="Quitar esta deuda sin registrar un pago"
+                                                                aria-label={`Quitar la deuda de ${nombreMes(mes)}`}
+                                                                onClick={() => handleDeuda(user, mes, 'quitar')}
+                                                            >
+                                                                ✕
+                                                            </button>
+                                                        </Flex>
+                                                    ))}
                                                 </td>
 
                                                 {/* Fecha pago */}

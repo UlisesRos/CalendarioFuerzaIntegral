@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import HistorialPagosUs from './HistorialPagosUs'
+import { mesesAdeudados, nombreMes } from '../../utils/cuota'
 import { Box, Flex, Heading, Text, Spinner } from '@chakra-ui/react'
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
@@ -109,6 +110,7 @@ function Perfil({ userData, theme }) {
     }
 
     const isPago = userData.pago
+    const adeudados = mesesAdeudados(userData)
 
     return (
         <Box
@@ -251,6 +253,13 @@ function Perfil({ userData, theme }) {
                             </Text>
                         </Flex>
                     </Flex>
+
+                    {/* Meses anteriores impagos */}
+                    {adeudados.length > 0 && (
+                        <Text fontFamily='"Poppins", sans-serif' fontSize="0.85rem" fontWeight="500" color="#FC8181" mb="14px">
+                            Debés la cuota de {adeudados.map(nombreMes).join(', ')}.
+                        </Text>
+                    )}
 
                     {/* Fecha de pago */}
                     {isPago && userData.fechaPago && (

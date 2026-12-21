@@ -5,6 +5,7 @@ import io from 'socket.io-client'
 import axios from 'axios'
 import ModalTurnos from './modalTurnos'
 import ModalRestriccionPago from '../modal/ModalRestriccionPago'
+import { debeAbonar, mesesAdeudados, nombreMes } from '../../utils/cuota'
 import ModalAvisoTurno from '../modal/ModalAvisoTurno'
 import { estadoBloqueoBaja } from '../../utils/bajasTurnos'
 
@@ -525,11 +526,10 @@ const Calendario = ({ theme, userData, apiUrl }) => {
         if (Number.isFinite(ahoraServidor)) desfaseRelojRef.current = ahoraServidor - Date.now()
     }
 
-    // Restricción de pago: activa a partir del día 12 si el usuario no pagó
-    const isRestricted = userData && userData.role !== 'admin' && new Date().getDate() >= 12 && !userData.pago
-    const [showPaymentModal, setShowPaymentModal] = useState(() =>
-        !!(userData && userData.role !== 'admin' && new Date().getDate() >= 12 && !userData.pago)
-    )
+    // Restricción de pago: debe un mes anterior, o pasó el día 12 y no pagó el actual
+    const isRestricted = debeAbonar(userData)
+    const adeudados = mesesAdeudados(userData)
+    const [showPaymentModal, setShowPaymentModal] = useState(isRestricted)
 
     const isDark = theme === 'dark'
     const panelBg = isDark ? 'rgba(255,255,255,0.03)' : 'white'
@@ -1190,6 +1190,7 @@ const Calendario = ({ theme, userData, apiUrl }) => {
                 isOpen={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
                 variant="calendar"
+                adeudados={adeudados}
             />
 
             {/* ── Carteles: turno muy cercano / un horario por día ── */}
@@ -1259,7 +1260,9 @@ const Calendario = ({ theme, userData, apiUrl }) => {
                                 fontWeight="500"
                                 lineHeight="1.5"
                             >
-                                Tu cuota del mes no está abonada. No podés inscribirte en ningún horario.
+                                {adeudados.length > 0
+                                    ? `Debés la cuota de ${adeudados.map(nombreMes).join(', ')}.`
+                                    : 'Tu cuota del mes no está abonada.'} No podés inscribirte en ningún horario.
                             </Text>
                         </Flex>
                         <button
