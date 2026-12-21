@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { nombreMes } from '../../utils/cuota';
 
 const styles = `
     @keyframes rpBackdropIn {
@@ -82,7 +83,7 @@ const styles = `
     }
 `;
 
-const ModalRestriccionPago = ({ isOpen, onClose, variant = 'login' }) => {
+const ModalRestriccionPago = ({ isOpen, onClose, variant = 'login', adeudados = [] }) => {
     const navigate = useNavigate();
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 600;
 
@@ -105,7 +106,9 @@ const ModalRestriccionPago = ({ isOpen, onClose, variant = 'login' }) => {
         ? 'Acceso restringido'
         : 'Cuota pendiente de pago';
 
-    const description = isCalendar
+    const description = adeudados.length > 0
+        ? `Tenés sin abonar la cuota de ${adeudados.map(nombreMes).join(', ')}. No podés inscribirte en ningún horario del calendario hasta que la pagues.`
+        : isCalendar
         ? 'Para inscribirte en cualquier horario del calendario debés abonar la cuota del mes. Mientras tu pago esté pendiente, no podés reservar ningún turno.'
         : 'Todavía no abonaste la cuota de este mes. A partir del día 12 no podés inscribirte en ningún horario del calendario semanal.';
 
@@ -272,7 +275,7 @@ const ModalRestriccionPago = ({ isOpen, onClose, variant = 'login' }) => {
                                 fontWeight: 500,
                                 lineHeight: 1.5,
                             }}>
-                                La restricción aplica a partir del día 12 de cada mes
+                                {adeudados.length > 0 ? 'La restricción sigue hasta que se registre el pago' : 'La restricción aplica a partir del día 12 de cada mes'}
                             </span>
                         </div>
 

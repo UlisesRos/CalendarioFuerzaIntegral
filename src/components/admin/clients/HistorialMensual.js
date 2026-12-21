@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { Box, Flex, Heading, Text, useToast } from '@chakra-ui/react';
+import { coincideNombre } from '../../../utils/buscar';
 
 // ─── Estilos globales ─────────────────────────────────────────────────────────
 const historialStyles = `
@@ -109,6 +110,8 @@ const historialStyles = `
 
 // ─── Modal de clientes ────────────────────────────────────────────────────────
 function ClientesModal({ clientes, tipo, mes, onClose }) {
+    const [busqueda, setBusqueda] = useState('')
+    const filtrados = clientes.filter(c => coincideNombre(c.nombre, c.apellido, busqueda))
     const isActivo = tipo === 'activos'
     const accentColor = isActivo ? '#68D391' : '#FC8181'
     const accentBg = isActivo ? 'rgba(104,211,145,0.1)' : 'rgba(252,129,129,0.08)'
@@ -261,6 +264,28 @@ function ClientesModal({ clientes, tipo, mes, onClose }) {
                             {clientes.length} {isActivo ? 'pagaron' : 'pendientes'}
                         </span>
                     </div>
+
+                    {/* Buscador (16px para que iOS no haga zoom al enfocarlo) */}
+                    <input
+                        type="search"
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                        placeholder="Buscar por nombre o apellido"
+                        aria-label="Buscar cliente por nombre o apellido"
+                        style={{
+                            display: 'block',
+                            width: '100%',
+                            boxSizing: 'border-box',
+                            marginTop: '14px',
+                            padding: '9px 14px',
+                            borderRadius: '10px',
+                            border: `1px solid ${accentBorder}`,
+                            background: 'rgba(255,255,255,0.05)',
+                            color: 'white',
+                            fontFamily: "'Poppins', sans-serif",
+                            fontSize: '16px',
+                        }}
+                    />
                 </div>
 
                 {/* ── Lista scrolleable ── */}
@@ -271,7 +296,7 @@ function ClientesModal({ clientes, tipo, mes, onClose }) {
                     scrollbarWidth: 'thin',
                     scrollbarColor: `${accentColor}55 transparent`,
                 }}>
-                    {clientes.length === 0 ? (
+                    {filtrados.length === 0 ? (
                         <div style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -283,12 +308,12 @@ function ClientesModal({ clientes, tipo, mes, onClose }) {
                                 fontSize: '0.85rem',
                                 color: 'rgba(255,255,255,0.3)',
                             }}>
-                                No hay clientes en esta categoría
+                                {busqueda ? 'Ningún cliente coincide con la búsqueda' : 'No hay clientes en esta categoría'}
                             </span>
                         </div>
                     ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                            {clientes.map((cliente, index) => (
+                            {filtrados.map((cliente, index) => (
                                 <div
                                     key={index}
                                     style={{

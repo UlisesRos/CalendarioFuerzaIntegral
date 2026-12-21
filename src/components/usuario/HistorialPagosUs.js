@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { Flex, Spinner, Text, Box } from "@chakra-ui/react";
 import { useState } from "react";
+import { mesDePago } from '../../utils/cuota'
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 const historialPagosStyles = `
@@ -129,9 +130,9 @@ function HistorialModal({ userData, onClose, theme }) {
     }
 
     const pagosFiltrados = userData.historialPagos.filter((pago) => {
-        const fechaPago = new Date(pago.fecha)
-        const cumpleMes = mesSeleccionado ? fechaPago.getMonth() + 1 === parseInt(mesSeleccionado) : true
-        const cumpleAnio = anioSeleccionado ? fechaPago.getFullYear() === parseInt(anioSeleccionado) : true
+        const { mes, anio } = mesDePago(pago)
+        const cumpleMes = mesSeleccionado ? mes + 1 === parseInt(mesSeleccionado) : true
+        const cumpleAnio = anioSeleccionado ? anio === parseInt(anioSeleccionado) : true
         return cumpleMes && cumpleAnio
     })
 
@@ -302,7 +303,7 @@ function HistorialModal({ userData, onClose, theme }) {
                         </div>
                     ) : (
                         pagosFiltrados.map((pago, i) => {
-                            const mesPago = new Date(pago.fecha).getMonth()
+                            const { mes: mesPago } = mesDePago(pago)
                             return (
                                 <div
                                     key={i}
